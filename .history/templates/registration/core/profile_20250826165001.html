@@ -1,0 +1,7 @@
+<!-- templates/core/profile.html -->
+<h1>{{ profile_user.username }}</h1>
+<!-- Follow button form goes here -->
+<hr>
+{% for post in posts %}
+  <img src="{{ post.image.url }}" width="300">
+{% endfor %}

@@ -1,0 +1,12 @@
+<!-- templates/core/feed.html -->
+<h1>Your Feed</h1>
+{% for post in posts %}
+  <div>
+    <p><strong>{{ post.author.username }}</strong></p>
+    <img src="{{ post.image.url }}" alt="{{ post.caption }}" width="500">
+    <p>{{ post.caption }}</p>
+    <!-- Like and Comment forms will go here -->
+  </div>
+  <hr>
+{% endfor %}
+
