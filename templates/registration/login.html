@@ -167,12 +167,10 @@
         <div class="auth-card">
             <div class="auth-logo">Lemongram</div>
             
-            {% if form.errors %}
+            {% if form.non_field_errors %}
                 <div class="error-message">
-                    {% for field, errors in form.errors.items %}
-                        {% for error in errors %}
-                            {{ error }}
-                        {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
                     {% endfor %}
                 </div>
             {% endif %}
@@ -180,9 +178,19 @@
             <form method="post" class="auth-form">
                 {% csrf_token %}
                 
-                <input type="text" name="username" class="auth-input" placeholder="Phone number, username, or email" required>
+                <div class="form-field">
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="error-message" style="margin-top: 5px;">{{ form.username.errors }}</div>
+                    {% endif %}
+                </div>
                 
-                <input type="password" name="password" class="auth-input" placeholder="Password" required>
+                <div class="form-field">
+                    {{ form.password }}
+                     {% if form.password.errors %}
+                        <div class="error-message" style="margin-top: 5px;">{{ form.password.errors }}</div>
+                    {% endif %}
+                </div>
                 
                 <button type="submit" class="auth-btn">Log In</button>
             </form>

@@ -433,9 +433,9 @@
                 {% endif %}
 
                 {% if post.comments.count > 0 %}
-                <div class="post-comments-link">
+                <a href="{% url 'post_detail' post.id %}" class="post-comments-link">
                     View all {{ post.comments.count }} comments
-                </div>
+                </a>
                 {% endif %}
 
                 <div class="post-time">
@@ -504,45 +504,75 @@
 
 {% block extra_js %}
 <script>
-    // Like functionality
-    document.addEventListener('DOMContentLoaded', function() {
-        const likeButtons = document.querySelectorAll('.like-btn');
-        
-        likeButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                const icon = this.querySelector('i');
-                const likesCount = this.closest('.post').querySelector('.likes-count');
-                
-                if (icon.classList.contains('far')) {
-                    // Like the post
-                    icon.classList.remove('far');
-                    icon.classList.add('fas');
-                    this.classList.add('liked');
-                    likesCount.textContent = parseInt(likesCount.textContent) + 1;
-                } else {
-                    // Unlike the post
-                    icon.classList.remove('fas');
-                    icon.classList.add('far');
-                    this.classList.remove('liked');
-                    likesCount.textContent = parseInt(likesCount.textContent) - 1;
-                }
-            });
-        });
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
 
-        // Follow buttons
-        const followButtons = document.querySelectorAll('.follow-btn');
-        
-        followButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                if (this.textContent === 'Follow') {
-                    this.textContent = 'Following';
-                    this.style.color = '#8e8e8e';
+document.addEventListener('DOMContentLoaded', function() {
+    // Like functionality
+    const likeButtons = document.querySelectorAll('.like-btn');
+    likeButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const postId = this.dataset.postId;
+            const csrftoken = getCookie('csrftoken');
+            const icon = this.querySelector('i');
+            const likesCountSpan = this.closest('.post').querySelector('.likes-count');
+
+            fetch("{% url 'like_post' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                },
+                body: JSON.stringify({
+                    'post_id': postId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    likesCountSpan.textContent = data.like_count;
+                    if (data.liked) {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        this.classList.add('liked');
+                    } else {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        this.classList.remove('liked');
+                    }
                 } else {
-                    this.textContent = 'Follow';
-                    this.style.color = '#0095f6';
+                    console.error('Like request failed:', data.message);
                 }
-            });
+            })
+            .catch(error => console.error('Error:', error));
         });
     });
+
+    // Follow buttons (cosmetic)
+    const followButtons = document.querySelectorAll('.follow-btn');
+    followButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            if (this.textContent === 'Follow') {
+                this.textContent = 'Following';
+                this.style.color = '#8e8e8e';
+            } else {
+                this.textContent = 'Follow';
+                this.style.color = '#0095f6';
+            }
+        });
+    });
+});
 </script>
 {% endblock %}

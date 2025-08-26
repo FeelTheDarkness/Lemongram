@@ -329,3 +329,160 @@
 
         .profile-actions {
             gap: 6px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-avatar-section">
+            {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" alt="{{ profile_user.username }}'s profile picture" class="profile-avatar">
+            {% else %}
+                <img src="https://via.placeholder.com/150/dbdbdb/ffffff?text={{ profile_user.username.0|upper }}" alt="Default profile picture" class="profile-avatar">
+            {% endif %}
+        </div>
+
+        <div class="profile-info">
+            <div class="profile-username-row">
+                <h1 class="profile-username">{{ profile_user.username }}</h1>
+                <div class="profile-actions">
+                    {% if user.is_authenticated and user == profile_user %}
+                        <a href="{% url 'edit_profile' %}" class="edit-profile-btn">Edit Profile</a>
+                    {% elif user.is_authenticated %}
+                        <button class="follow-btn {% if is_following %}following{% endif %}" data-username="{{ profile_user.username }}">
+                            {% if is_following %}Following{% else %}Follow{% endif %}
+                        </button>
+                        <a href="#" class="message-btn">Message</a>
+                    {% endif %}
+                    <button class="options-btn"><i class="fas fa-cog"></i></button>
+                </div>
+            </div>
+
+            <div class="profile-stats">
+                <a href="#" class="stat-item">
+                    <span class="stat-number">{{ posts.count }}</span>
+                    <span class="stat-label">posts</span>
+                </a>
+                <a href="#" class="stat-item">
+                    <span class="stat-number" id="follower-count">{{ follower_count }}</span>
+                    <span class="stat-label">followers</span>
+                </a>
+                <a href="#" class="stat-item">
+                    <span class="stat-number">{{ following_count }}</span>
+                    <span class="stat-label">following</span>
+                </a>
+            </div>
+
+            <div class="profile-bio">
+                {% if profile_user.get_full_name %}
+                    <h2 class="profile-name">{{ profile_user.get_full_name }}</h2>
+                {% endif %}
+                {% if profile.bio %}
+                    <p class="profile-bio-text">{{ profile.bio }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-nav">
+        <a href="#" class="profile-nav-item active">
+            <i class="fas fa-th"></i>
+            <span>Posts</span>
+        </a>
+        <a href="#" class="profile-nav-item">
+            <i class="far fa-bookmark"></i>
+            <span>Saved</span>
+        </a>
+        <a href="#" class="profile-nav-item">
+            <i class="far fa-user-circle"></i>
+            <span>Tagged</span>
+        </a>
+    </div>
+
+    <div class="posts-grid">
+        {% for post in posts %}
+        <a href="{% url 'post_detail' post.id %}" class="post-item">
+            <img src="{{ post.image.url }}" alt="Post by {{ post.author.username }}">
+            <div class="post-overlay">
+                <span class="post-stat"><i class="fas fa-heart"></i> {{ post.likes.count }}</span>
+                <span class="post-stat"><i class="fas fa-comment"></i> {{ post.comments.count }}</span>
+            </div>
+        </a>
+        {% empty %}
+        <div class="empty-posts" style="grid-column: 1 / -1;">
+            {% if user == profile_user %}
+            <i class="fas fa-camera"></i>
+            <h3>Share Photos</h3>
+            <p>When you share photos, they will appear on your profile.</p>
+            <a href="{% url 'create_post' %}" class="btn btn-primary">Share your first photo</a>
+            {% else %}
+            <i class="fas fa-camera-retro"></i>
+            <h3>No Posts Yet</h3>
+            <p>When {{ profile_user.username }} posts, you'll see their photos and videos here.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const followButton = document.querySelector('.follow-btn');
+    if (followButton) {
+        followButton.addEventListener('click', function() {
+            const username = this.dataset.username;
+            const csrftoken = getCookie('csrftoken');
+
+            fetch("{% url 'follow_user' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                },
+                body: JSON.stringify({
+                    'username': username
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    const followerCountElement = document.getElementById('follower-count');
+                    followerCountElement.textContent = data.follower_count;
+
+                    if (data.following) {
+                        this.textContent = 'Following';
+                        this.classList.add('following');
+                    } else {
+                        this.textContent = 'Follow';
+                        this.classList.remove('following');
+                    }
+                } else {
+                    console.error('Follow request failed:', data.message);
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    }
+});
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

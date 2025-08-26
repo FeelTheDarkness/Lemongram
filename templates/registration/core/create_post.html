@@ -251,6 +251,16 @@
         100% { transform: rotate(360deg); }
     }
 
+    .alert.alert-danger {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+        padding: .75rem 1.25rem;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        border-radius: .25rem;
+    }
+
     /* Responsive */
     @media (max-width: 768px) {
         .create-post-container {
@@ -283,8 +293,21 @@
 
         <form method="post" enctype="multipart/form-data" class="create-post-form" id="createPostForm">
             {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
             
             <div class="upload-area" id="uploadArea">
+                {% if form.image.errors %}
+                    <div class="alert alert-danger">
+                        {{ form.image.errors }}
+                    </div>
+                {% endif %}
                 <div class="upload-content" id="uploadContent">
                     <i class="fas fa-camera upload-icon"></i>
                     <div class="upload-text">Drag photos and videos here</div>
@@ -311,6 +334,11 @@
 
             <div class="caption-group">
                 <label for="captionInput" class="caption-label">Write a caption</label>
+                {% if form.caption.errors %}
+                    <div class="alert alert-danger">
+                        {{ form.caption.errors }}
+                    </div>
+                {% endif %}
                 <textarea 
                     id="captionInput" 
                     name="caption" 
