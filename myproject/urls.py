@@ -20,14 +20,14 @@ from django.urls import path, include
 from core import views as core_views
 from django.conf import settings
 from django.conf.urls.static import static
-from . import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path('accounts/signup/', core_views.signup, name='signup'),
     path('accounts/', include('django.contrib.auth.urls')),
-    path('post/new/', views.create_post, name='create_post'),
-    path('profile/<str:username>/', views.profile, name='profile'),
+    path('post/new/', core_views.create_post, name='create_post'),
+    path('profile/<str:username>/', core_views.profile, name='profile'),
+    path('', core_views.feed, name='feed'),  # Add a home page that shows the feed
 ]
 
 if settings.DEBUG:
